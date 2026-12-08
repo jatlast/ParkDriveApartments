@@ -7,7 +7,8 @@ set -Eeuo pipefail
 # Usage examples:
 #   sudo ./pkdr-kiosk-apply.sh --apt 01 --url "http://10.16.0.29:8123/pkdr-kiosks/k-01"
 #   sudo ./pkdr-kiosk-apply.sh --apt 07 --url "http://10.16.0.29:8123/pkdr-kiosks/k-07" --hostname apt-07-kiosk
-#
+#   sudo /home/PkDr/HA/code/DEV/bash/pkdr-kiosk-apply.sh --apt 13 --url "http://10.16.0.29:8123/pkdr-kiosks/k-13" --hostname apt-13-kiosk
+
 # Notes:
 # - This script is intentionally idempotent: safe to re-run.
 # - It versions existing files before overwriting (timestamp suffix).
@@ -92,7 +93,7 @@ set $out DSI-1
 
 bar { mode invisible }
 output * bg #000000 solid_color
-output $out transform 270
+# output $out transform 270
 
 # Touch mapping (generic + device-specific)
 input type:touch map_to_output $out
@@ -233,9 +234,9 @@ sanity() {
 
 main() {
   write_env
-  write_sway_conf
-  write_unit
-  fix_launcher_perms
+  # write_sway_conf
+  # write_unit
+  # fix_launcher_perms
   maybe_set_hostname
   reload_and_restart
   sanity

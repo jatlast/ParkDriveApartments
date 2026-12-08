@@ -1319,7 +1319,7 @@
     service: homeassistant.turn_on
     data: {}
     target:
-      entity_id: switch.apt01_office_light2
+      entity_id: switch.apt01_office_switch2
 
 - id: apt01_bedroom2_switch_toggled_off
   alias: Apt01 Bedroom2 Switch Toggled Off
@@ -1332,7 +1332,7 @@
     service: homeassistant.turn_off
     data: {}
     target:
-      entity_id: switch.apt01_office_light2
+      entity_id: switch.apt01_office_switch2
 
 # 01 Storage Room Lamp (Tied to Kitchen Switch On Far Wall)
 - id: apt01_storage_switch_toggled_on
@@ -1364,6 +1364,149 @@
 ##########
 # Apt02
 ##########
+# 02 Entrance
+- id: apt02_entrance_switch_toggled_on
+  alias: Apt02 Entrance Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_entrance_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt02_entrance_bulb
+
+- id: apt02_entrance_switch_toggled_off
+  alias: Apt02 Entrance Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_entrance_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt02_entrance_bulb
+
+# 02 Kitchen
+- id: apt02_kitchen_switch_toggled_on
+  alias: Apt02 Kitchen Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_kitchen_light1
+      to: "on"
+    - platform: state
+      entity_id: binary_sensor.apt02_kitchen_light2
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: switch.apt02_kitchen_lights
+
+- id: apt02_kitchen_switch_toggled_off
+  alias: Apt02 Kitchen Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_kitchen_light1
+      to: "off"
+    - platform: state
+      entity_id: binary_sensor.apt02_kitchen_light2
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: switch.apt02_kitchen_lights
+
+# 02 Living Room
+- id: apt02_livingroom_switch_toggled_on
+  alias: Apt02 livingroom Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_livingroom_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt02_livingroom_lamps
+
+- id: apt02_livingroom_switch_toggled_off
+  alias: Apt02 livingroom Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_livingroom_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt02_livingroom_lamps
+
+# 02 Hall
+- id: apt02_hall_switch_toggled_on
+  alias: Apt02 hall Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_hall_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt02_hall_bulb
+
+- id: apt02_hall_switch_toggled_off
+  alias: Apt02 hall Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_hall_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt02_hall_bulb
+
+# 02 Bedroom
+- id: apt02_bedroom_switch_toggled_on
+  alias: Apt02 Bedroom Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_bedroom_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      # entity_id: switch.apt02_bedroom_switch
+      entity_id: light.apt02_bedroom_bulb
+
+- id: apt02_bedroom_switch_toggled_off
+  alias: Apt02 Bedroom Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt02_bedroom_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      # entity_id: switch.apt02_bedroom_switch
+      entity_id: light.apt02_bedroom_bulb
+
 
 ##########
 # Apt03
@@ -1878,6 +2021,184 @@
 ##########
 # Apt07
 ##########
+# 07 Entrance
+- id: apt07_entrance_switch_toggled_on
+  alias: Apt07 Entrance Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_entrance_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt07_entrance_bulb
+
+- id: apt07_entrance_switch_toggled_off
+  alias: Apt07 Entrance Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_entrance_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt07_entrance_bulb
+
+# 07 Kitchen
+- id: apt07_kitchen_switch_toggled_on
+  alias: Apt07 Kitchen Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_kitchen_light1
+      to: "on"
+    - platform: state
+      entity_id: binary_sensor.apt07_kitchen_light2
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: switch.apt07_kitchen_lights
+
+- id: apt07_kitchen_switch_toggled_off
+  alias: Apt07 Kitchen Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_kitchen_light1
+      to: "off"
+    - platform: state
+      entity_id: binary_sensor.apt07_kitchen_light2
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: switch.apt07_kitchen_lights
+
+# 07 Living Room
+- id: apt07_livingroom_switch_toggled_on
+  alias: Apt07 livingroom Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_livingroom_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt07_livingroom_lamps
+
+- id: apt07_livingroom_switch_toggled_off
+  alias: Apt07 livingroom Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_livingroom_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt07_livingroom_lamps
+
+# 07 Hall
+- id: apt07_hall_switch_toggled_on
+  alias: Apt07 hall Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_hall_light1
+      to: "on"
+    - platform: state
+      entity_id: binary_sensor.apt07_hall_light0
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt07_hall_bulb
+
+- id: apt07_hall_switch_toggled_off
+  alias: Apt07 hall Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_hall_light1
+      to: "off"
+    - platform: state
+      entity_id: binary_sensor.apt07_hall_light0
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt07_hall_bulb
+
+# 07 Bedroom
+- id: apt07_bedroom_switch_toggled_on
+  alias: Apt07 Bedroom Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_bedroom_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt07_bedroom_bulb
+      # entity_id: switch.apt07_bedroom_switch
+
+- id: apt07_bedroom_switch_toggled_off
+  alias: Apt07 Bedroom Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_bedroom_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: light.apt07_bedroom_bulb
+      # entity_id: switch.apt07_bedroom_switch
+
+# 07 Bedroom2
+- id: apt07_bedroom2_switch_toggled_on
+  alias: Apt07 Bedroom2 Switch Toggled On
+  description: Switch Toggled On
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_bedroom2_light
+      to: "on"
+  action:
+    service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: light.apt07_bedroom2_bulb
+      # entity_id: switch.apt07_bedroom2_switch
+
+- id: apt07_bedroom2_switch_toggled_off
+  alias: Apt07 Bedroom2 Switch Toggled Off
+  description: Switch Toggled Off
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.apt07_bedroom2_light
+      to: "off"
+  action:
+    service: homeassistant.turn_off
+    data: {}
+    target:
+      # entity_id: switch.apt07_bedroom2_switch
+      entity_id: light.apt07_bedroom2_bulb
+
 
 ##########
 # Apt08

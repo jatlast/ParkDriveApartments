@@ -444,21 +444,50 @@ views:
         type: entities
       # 1-BDR
       - entities:
+          - entity: switch.apt02_entrance_switch  # configured as binary sensor
           - entity: light.apt02_entrance_bulb
-          - entity: light.apt02_livingroom_bulb
-          - entity: light.apt02_kitchen_bulb
+          - entity: switch.apt02_kitchen_lights
+          - entity: switch.apt02_kitchen_switch1  # configured as binary sensor
+          - entity: switch.apt02_kitchen_switch2  # configured as binary sensor
+          - entity: switch.apt02_livingroom_switch  # configured as binary sensor
+          - entity: light.apt02_livingroom_lamps
+          - entity: light.apt02_livingroom_lamp1
+          - entity: light.apt02_livingroom_lamp2
+          - entity: switch.apt02_hall_switch  # configured as binary sensor | 1 = Load
           - entity: light.apt02_hall_bulb
-          - entity: light.apt02_bedroom_lamp
-          - entity: switch.apt02_bedroom_switch
-          - entity: switch.apt02_livingroom_iptv
+          # - entity: light.apt02_bedroom_lamp
+          # - entity: light.apt02_bedroom2_lamp
+          - entity: switch.apt02_bedroom_switch  # configured as binary sensor
+          - entity: light.apt02_bedroom_bulb
+          # - entity: switch.apt02_bedroom2_switch  # configured as binary sensor | toggle controls office desk lights | decoupled switch controls ceiling light
+          # - entity: light.apt02_bedroom2_bulb
           - entity: switch.apt02_ac
           - entity: switch.02_heat
-          - entity: switch.apt02_vdb_door_lock
+          - entity: switch.apt02_livingroom_iptv
+          - entity: switch.apt02_vdb_door_unlock_switch
           - entity: switch.apt02_doorbell
           - entity: input_number.apt02_volume
+          - entity: input_text.apt02_vdb_line1
+          - entity: input_text.apt02_vdb_line2
+          - entity: input_text.apt02_vdb_line3
+          - entity: input_text.apt02_vdb_line4
+
+          # - entity: light.apt02_entrance_bulb
+          # - entity: light.apt02_livingroom_bulb
+          # - entity: light.apt02_kitchen_bulb
+          # - entity: light.apt02_hall_bulb
+          # # - entity: light.apt02_bedroom_lamp
+          # - entity: light.apt02_bedroom_bulb
+          # - entity: switch.apt02_bedroom_switch
+          # - entity: switch.apt02_livingroom_iptv
+          # - entity: switch.apt02_ac
+          # - entity: switch.02_heat
+          # - entity: switch.apt02_vdb_door_lock
+          # - entity: switch.apt02_doorbell
+          # - entity: input_number.apt02_volume
         show_header_toggle: true
         state_color: true
-        title: Apt 2
+        title: Apt 02
         type: entities
       # 1-BDR
       - entities:
@@ -545,7 +574,7 @@ views:
       #     - entity: input_number.apt05_volume
       #   show_header_toggle: true
       #   state_color: true
-      #   title: Apt 5
+      #   title: Apt 05
       #   type: entities
       # 1-BDR
       - entities:
@@ -613,23 +642,35 @@ views:
         type: entities
       # 2-BDR
       - entities:
+          - entity: switch.apt07_entrance_switch  # configured as binary sensor
           - entity: light.apt07_entrance_bulb
-          - entity: light.apt07_livingroom_bulb
-          - entity: light.apt07_kitchen_bulb
+          - entity: switch.apt07_kitchen_lights
+          - entity: switch.apt07_kitchen_switch1  # configured as binary sensor
+          - entity: switch.apt07_kitchen_switch2  # configured as binary sensor
+          - entity: switch.apt07_livingroom_switch  # configured as binary sensor
+          - entity: light.apt07_livingroom_lamps
+          - entity: light.apt07_livingroom_lamp1
+          - entity: light.apt07_livingroom_lamp2
+          - entity: switch.apt07_hall_switch0  # configured as binary sensor
+          - entity: switch.apt07_hall_switch1  # configured as binary sensor | 1 = Load
           - entity: light.apt07_hall_bulb
-          - entity: light.apt07_bedroom_lamp
-          - entity: light.apt07_bedroom2_lamp
-          - entity: switch.apt07_bedroom_switch
-          - entity: switch.apt07_bedroom2_switch
-          - entity: switch.apt07_livingroom_iptv
+          - entity: switch.apt07_bedroom_switch  # configured as binary sensor
+          - entity: light.apt07_bedroom_bulb
+          - entity: switch.apt07_bedroom2_switch  # configured as binary sensor
+          - entity: light.apt07_bedroom2_bulb
           - entity: switch.apt07_ac
           - entity: switch.07_heat
-          - entity: switch.apt07_vdb_door_lock
+          - entity: switch.apt07_livingroom_iptv
+          - entity: switch.apt07_vdb_door_unlock_switch
           - entity: switch.apt07_doorbell
           - entity: input_number.apt07_volume
+          - entity: input_text.apt07_vdb_line1
+          - entity: input_text.apt07_vdb_line2
+          - entity: input_text.apt07_vdb_line3
+          - entity: input_text.apt07_vdb_line4
         show_header_toggle: true
         state_color: true
-        title: Apt 7
+        title: Apt 07
         type: entities
       # 2-BDR
       - entities:

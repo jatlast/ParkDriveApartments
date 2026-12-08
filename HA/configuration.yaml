@@ -28,27 +28,30 @@ homeassistant:
 # ---------------------------------
 # Enabling remote access configured via PkDr's Zyxel router (20220208)
 # Tutorial used - https://thomas.vanhoutte.be/miniblog/access-your-home-assistant-via-your-own-custom-subdomain-guide/
-http: # https://www.home-assistant.io/integrations/http/
-  server_port: !secret pkdr_ha_url_internal_port
-  #login_attempts_threshold: 10
-  ip_ban_enabled: true
-  use_x_forwarded_for: true
-  trusted_proxies:
-    # HA OS Docker IPs
-    - !secret trusted_proxies_00
-    # Intranet IPs of HA OS & Main Router
-    - !secret trusted_proxies_01
-    # Internal Kiosks
-    - !secret trusted_proxies_02
-    - !secret trusted_proxies_03
-    - !secret trusted_proxies_04
-    - !secret trusted_proxies_05
-    - !secret trusted_proxies_06
-    - !secret trusted_proxies_07
-    - !secret trusted_proxies_08
-    - !secret trusted_proxies_09
-    - !secret trusted_proxies_10
-    - !secret trusted_proxies_11
+
+### JTB Removed 20260806 because HA warned it would be depricated in 2027
+## NOTE:  The above coincided with JTB upgrading the HA box from a Pi 4 with a 32 Gb microSD to a Pi 5 with an M.2 128 Gb SSD HAT.
+# http: # https://www.home-assistant.io/integrations/http/
+#   server_port: !secret pkdr_ha_url_internal_port
+#   #login_attempts_threshold: 10
+#   ip_ban_enabled: true
+#   use_x_forwarded_for: true
+#   trusted_proxies:
+#     # HA OS Docker IPs
+#     - !secret trusted_proxies_00
+#     # Intranet IPs of HA OS & Main Router
+#     - !secret trusted_proxies_01
+#     # Internal Kiosks
+#     - !secret trusted_proxies_02
+#     - !secret trusted_proxies_03
+#     - !secret trusted_proxies_04
+#     - !secret trusted_proxies_05
+#     - !secret trusted_proxies_06
+#     - !secret trusted_proxies_07
+#     - !secret trusted_proxies_08
+#     - !secret trusted_proxies_09
+#     - !secret trusted_proxies_10
+#     - !secret trusted_proxies_11
 # ---------------------------------
 
 # ------------------------------------------------------------
@@ -88,9 +91,19 @@ energy:
     # kiosks-bld:
 # Theme Configuration Splitting...
 #   Create a dedicated folder (e.g., my_themes) and include all files from within this folder
-frontend:
-  themes: !include_dir_merge_named themes
+# frontend:
+#   themes: !include_dir_merge_named themes
+# JTB commented the above 20260506
 # ------
+
+# You should update the version number at the end of the url
+# after every update to avoid the old version being cached by Home Assistant
+# https://home.parkdriveapartments.com/hacs/repository/497319128
+# https://github.com/NemesisRE/kiosk-mode
+frontend:
+  extra_module_url:
+    - /local/kiosk-mode.js?v1.0.0
+
 history: # Enables support for tracking state changes over time
 # image: # (20230105 - commented out because updating to Home Assistant 2023.1.0 caused the following error:  "Setup failed for image: Integration not found.")
 input_boolean:
@@ -1054,6 +1067,17 @@ mqtt:
 
   # Tasmota Switches as Binary Sensors
   # switches with SwitchMode 15 or 16 are configured as binary sensors
+
+  # PowerOnState	# Control relay state after powering up the device.
+  #   0 / OFF = keep relay(s) OFF after power up
+  #   1 / ON = turn relay(s) ON after power up
+  #   2 / TOGGLE = toggle relay(s) from last saved state
+  #   3 = switch relay(s) to their last saved state (default)
+  #   4 = turn relay(s) ON and disable further relay control
+  #   5 = after a PulseTime period turn relay(s) ON (acts as inverted PulseTime mode)
+
+  # PowerOnState 1 # Used with switches that have relay connected to the power of the smart bulb it controls
+
   # Apartment Switches: (8 total)
   #  1 Entrance
   #  2 Kitchen
@@ -1285,15 +1309,6 @@ mqtt:
     - name: "Apt02 Bedroom Light"
       unique_id: "apt02_bedroom_light"
       state_topic: "PkDr/Apt02/Bedroom/tele/Switch/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
-      device_class: light
-      value_template: "{{ value_json.Switch1 }}"
-    # Bedroom2 Light Switch (1)
-    - name: "Apt02 Bedroom2 Light"
-      unique_id: "apt02_bedroom2_light"
-      state_topic: "PkDr/Apt02/Bedroom2/tele/Switch/SENSOR"
       # Tasmota (SwitchMode 15) - Inverted
       payload_on: "OFF"
       payload_off: "ON"
@@ -1568,70 +1583,70 @@ mqtt:
     - name: "Apt07 Entrance Light"
       unique_id: "apt07_entrance_light"
       state_topic: "PkDr/Apt07/Entrance/tele/Switch/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     # Kitchen Light Switches (2)
     - name: "Apt07 Kitchen Light1"
       unique_id: "apt07_kitchen_light1"
       state_topic: "PkDr/Apt07/Kitchen/tele/Switch1/SENSOR"
-      # Inverted by Tasmota (SwitchMode 15)
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     - name: "Apt07 Kitchen Light2"
       unique_id: "apt07_kitchen_light2"
       state_topic: "PkDr/Apt07/Kitchen/tele/Switch2/SENSOR"
-      # Inverted by Tasmota (SwitchMode 15)
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     # Hall Light Switches (2)
     - name: "Apt07 Hall Light1"
       unique_id: "apt07_hall_light1"
       state_topic: "PkDr/Apt07/Hall/tele/Switch1/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     - name: "Apt07 Hall Light0"
       unique_id: "apt07_hall_light0"
       state_topic: "PkDr/Apt07/Hall/tele/Switch0/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     # LivingRoom Light Switch (1)
     - name: "Apt07 LivingRoom Light"
       unique_id: "apt07_livingRoom_light"
       state_topic: "PkDr/Apt07/LivingRoom/tele/Switch/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     # Bedroom Light Switch (1)
     - name: "Apt07 Bedroom Light"
       unique_id: "apt07_bedroom_light"
       state_topic: "PkDr/Apt07/Bedroom/tele/Switch/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
     # Bedroom2 Light Switch (1)
     - name: "Apt07 Bedroom2 Light"
       unique_id: "apt07_bedroom2_light"
       state_topic: "PkDr/Apt07/Bedroom2/tele/Switch/SENSOR"
-      # Tasmota (SwitchMode 15) - Inverted
-      payload_on: "OFF"
-      payload_off: "ON"
+      # Tasmota (SwitchMode 16)
+      payload_on: "ON"
+      payload_off: "OFF"
       device_class: light
       value_template: "{{ value_json.Switch1 }}"
 
@@ -2609,205 +2624,6 @@ mqtt:
   # Removed the commented out lines for Apt 06.
 
   ### Apt 07
-    # Entrance
-    - name: "Apt07 Bulb Entrance"
-      unique_id: apt07_bulb_entrance
-      command_topic: "PkDr/Apt07/Entrance/cmnd/Bulb/POWER"
-      state_topic: "PkDr/Apt07/Entrance/stat/Bulb/RESULT"
-      state_value_template: "{{value_json.POWER}}"
-      availability_topic: "PkDr/Apt07/Entrance/tele/Bulb/LWT"
-      brightness_command_topic: "PkDr/Apt07/Entrance/cmnd/Bulb/Dimmer"
-      brightness_state_topic: "PkDr/Apt07/Entrance/stat/Bulb/RESULT"
-      brightness_scale: 100
-      on_command_type: "brightness"
-      brightness_value_template: "{{value_json.Dimmer}}"
-      color_temp_command_topic: "PkDr/Apt07/Entrance/cmnd/Bulb/CT"
-      color_temp_state_topic: "PkDr/Apt07/Entrance/tele/Bulb/STATE"
-      color_temp_value_template: "{{value_json.CT}}"
-      rgb_command_topic: "PkDr/Apt07/Entrance/cmnd/Bulb/Color2"
-      rgb_state_topic: "PkDr/Apt07/Entrance/stat/Bulb/RESULT"
-      rgb_value_template: "{{value_json.Color.split(',')[0:3]|join(',')}}"
-      effect_command_topic: "PkDr/Apt07/Entrance/cmnd/Bulb/Scheme"
-      effect_state_topic: "PkDr/Apt07/Entrance/tele/Bulb/RESULT"
-      effect_value_template: "{{value_json.Scheme}}"
-      effect_list:
-        - 0 none
-        - 2 color cycle
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      payload_available: 'Online'
-      payload_not_available: 'Offline'
-      qos: 1
-  #    retain: false
-    # Living Room
-    - name: "Apt07 Bulb LivingRoom"
-      unique_id: apt07_bulb_livingroom
-      command_topic: "PkDr/Apt07/LivingRoom/cmnd/Bulb/POWER"
-      state_topic: "PkDr/Apt07/LivingRoom/stat/Bulb/RESULT"
-      state_value_template: "{{value_json.POWER}}"
-      availability_topic: "PkDr/Apt07/LivingRoom/tele/Bulb/LWT"
-      brightness_command_topic: "PkDr/Apt07/LivingRoom/cmnd/Bulb/Dimmer"
-      brightness_state_topic: "PkDr/Apt07/LivingRoom/stat/Bulb/RESULT"
-      on_command_type: "brightness"
-      brightness_value_template: "{{value_json.Dimmer}}"
-      brightness_scale: 100
-      color_temp_command_topic: "PkDr/Apt07/LivingRoom/cmnd/Bulb/CT"
-      color_temp_state_topic: "PkDr/Apt07/LivingRoom/tele/Bulb/STATE"
-      color_temp_value_template: "{{value_json.CT}}"
-      rgb_command_topic: "PkDr/Apt07/LivingRoom/cmnd/Bulb/Color2"
-      rgb_state_topic: "PkDr/Apt07/LivingRoom/stat/Bulb/RESULT"
-      rgb_value_template: "{{value_json.Color.split(',')[0:3]|join(',')}}"
-      effect_command_topic: "PkDr/Apt07/LivingRoom/cmnd/Bulb/Scheme"
-      effect_state_topic: "PkDr/Apt07/LivingRoom/tele/Bulb/RESULT"
-      effect_value_template: "{{value_json.Scheme}}"
-      effect_list:
-        - 0 none
-        - 2 color cycle
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      payload_available: 'Online'
-      payload_not_available: 'Offline'
-      qos: 1
-  #    retain: false
-    # Hall
-    - name: "Apt07 Bulb Hall"
-      unique_id: apt07_bulb_hall
-      command_topic: "PkDr/Apt07/Hall/cmnd/Bulb/POWER"
-      state_topic: "PkDr/Apt07/Hall/stat/Bulb/RESULT"
-      state_value_template: "{{value_json.POWER}}"
-      availability_topic: "PkDr/Apt07/Hall/tele/Bulb/LWT"
-      brightness_command_topic: "PkDr/Apt07/Hall/cmnd/Bulb/Dimmer"
-      brightness_state_topic: "PkDr/Apt07/Hall/stat/Bulb/RESULT"
-      brightness_scale: 100
-      on_command_type: "brightness"
-      brightness_value_template: "{{value_json.Dimmer}}"
-      color_temp_command_topic: "PkDr/Apt07/Hall/cmnd/Bulb/CT"
-      color_temp_state_topic: "PkDr/Apt07/Hall/tele/Bulb/STATE"
-      color_temp_value_template: "{{value_json.CT}}"
-      rgb_command_topic: "PkDr/Apt07/Hall/cmnd/Bulb/Color2"
-      rgb_state_topic: "PkDr/Apt07/Hall/stat/Bulb/RESULT"
-      rgb_value_template: "{{value_json.Color.split(',')[0:3]|join(',')}}"
-      effect_command_topic: "PkDr/Apt07/Hall/cmnd/Bulb/Scheme"
-      effect_state_topic: "PkDr/Apt07/Hall/tele/Bulb/RESULT"
-      effect_value_template: "{{value_json.Scheme}}"
-      effect_list:
-        - 0 none
-        - 2 color cycle
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      payload_available: 'Online'
-      payload_not_available: 'Offline'
-      qos: 1
-  #    retain: false
-    # Kitchen
-    - name: "Apt07 Bulb Kitchen"
-      unique_id: apt07_bulb_kitchen
-      command_topic: "PkDr/Apt07/Kitchen/cmnd/Bulb/POWER"
-      state_topic: "PkDr/Apt07/Kitchen/stat/Bulb/RESULT"
-      state_value_template: "{{value_json.POWER}}"
-      availability_topic: "PkDr/Apt07/Kitchen/tele/Bulb/LWT"
-      brightness_command_topic: "PkDr/Apt07/Kitchen/cmnd/Bulb/Dimmer"
-      brightness_state_topic: "PkDr/Apt07/Kitchen/stat/Bulb/RESULT"
-      brightness_scale: 100
-      on_command_type: "brightness"
-      brightness_value_template: "{{value_json.Dimmer}}"
-      color_temp_command_topic: "PkDr/Apt07/Kitchen/cmnd/Bulb/CT"
-      color_temp_state_topic: "PkDr/Apt07/Kitchen/tele/Bulb/STATE"
-      color_temp_value_template: "{{value_json.CT}}"
-      rgb_command_topic: "PkDr/Apt07/Kitchen/cmnd/Bulb/Color2"
-      rgb_state_topic: "PkDr/Apt07/Kitchen/stat/Bulb/RESULT"
-      rgb_value_template: "{{value_json.Color.split(',')[0:3]|join(',')}}"
-      effect_command_topic: "PkDr/Apt07/Kitchen/cmnd/Bulb/Scheme"
-      effect_state_topic: "PkDr/Apt07/Kitchen/tele/Bulb/RESULT"
-      effect_value_template: "{{value_json.Scheme}}"
-      effect_list:
-        - 0 none
-        - 2 color cycle
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      payload_available: 'Online'
-      payload_not_available: 'Offline'
-      qos: 1
-  #    retain: false
-    # Bulb Bedroom
-    - name: "Apt07 Bulb Bedroom"
-      unique_id: apt07_bulb_bedroom
-      command_topic: "PkDr/Apt07/Bedroom/cmnd/Bulb/POWER"
-      state_topic: "PkDr/Apt07/Bedroom/stat/Bulb/RESULT"
-      state_value_template: "{{value_json.POWER}}"
-      availability_topic: "PkDr/Apt07/Bedroom/tele/Bulb/LWT"
-      brightness_command_topic: "PkDr/Apt07/Bedroom/cmnd/Bulb/Dimmer"
-      brightness_state_topic: "PkDr/Apt07/Bedroom/stat/Bulb/RESULT"
-      brightness_scale: 100
-      on_command_type: "brightness"
-      brightness_value_template: "{{value_json.Dimmer}}"
-      color_temp_command_topic: "PkDr/Apt07/Bedroom/cmnd/Bulb/CT"
-      color_temp_state_topic: "PkDr/Apt07/Bedroom/tele/Bulb/STATE"
-      color_temp_value_template: "{{value_json.CT}}"
-      rgb_command_topic: "PkDr/Apt07/Bedroom/cmnd/Bulb/Color2"
-      rgb_state_topic: "PkDr/Apt07/Bedroom/stat/Bulb/RESULT"
-      rgb_value_template: "{{value_json.Color.split(',')[0:3]|join(',')}}"
-      effect_command_topic: "PkDr/Apt07/Bedroom/cmnd/Bulb/Scheme"
-      effect_state_topic: "PkDr/Apt07/Bedroom/tele/Bulb/RESULT"
-      effect_value_template: "{{value_json.Scheme}}"
-      effect_list:
-        - 0 none
-        - 2 color cycle
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      payload_available: 'Online'
-      payload_not_available: 'Offline'
-      qos: 1
-  #    retain: false
-    # Bulb Bedroom2
-    - name: "Apt07 Bulb Bedroom2"
-      unique_id: apt07_bulb_bedroom2
-      command_topic: "PkDr/Apt07/Bedroom2/cmnd/Bulb/POWER"
-      state_topic: "PkDr/Apt07/Bedroom2/stat/Bulb/RESULT"
-      state_value_template: "{{value_json.POWER}}"
-      availability_topic: "PkDr/Apt07/Bedroom2/tele/Bulb/LWT"
-      brightness_command_topic: "PkDr/Apt07/Bedroom2/cmnd/Bulb/Dimmer"
-      brightness_state_topic: "PkDr/Apt07/Bedroom2/stat/Bulb/RESULT"
-      brightness_scale: 100
-      on_command_type: "brightness"
-      brightness_value_template: "{{value_json.Dimmer}}"
-      color_temp_command_topic: "PkDr/Apt07/Bedroom2/cmnd/Bulb/CT"
-      color_temp_state_topic: "PkDr/Apt07/Bedroom2/tele/Bulb/STATE"
-      color_temp_value_template: "{{value_json.CT}}"
-      rgb_command_topic: "PkDr/Apt07/Bedroom2/cmnd/Bulb/Color2"
-      rgb_state_topic: "PkDr/Apt07/Bedroom2/stat/Bulb/RESULT"
-      rgb_value_template: "{{value_json.Color.split(',')[0:3]|join(',')}}"
-      effect_command_topic: "PkDr/Apt07/Bedroom2/cmnd/Bulb/Scheme"
-      effect_state_topic: "PkDr/Apt07/Bedroom2/tele/Bulb/RESULT"
-      effect_value_template: "{{value_json.Scheme}}"
-      effect_list:
-        - 0 none
-        - 2 color cycle
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      payload_available: 'Online'
-      payload_not_available: 'Offline'
-      qos: 1
-  #    retain: false
-    # Bedroom Switch
-    - name: "Apt07 Light Bedroom"
-      unique_id: apt07_light_bedroom
-      state_topic: "PkDr/Apt07/Bedroom/stat/Light/POWER"
-      command_topic: "PkDr/Apt07/Bedroom/cmnd/Light/POWER"
-      qos: 1
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      retain: false
-    # Bedroom2 Switch
-    - name: "Apt07 Bedroom2 Light"
-      unique_id: apt07_light_bedroom2
-      state_topic: "PkDr/Apt07/Bedroom2/stat/Light/POWER"
-      command_topic: "PkDr/Apt07/Bedroom2/cmnd/Light/POWER"
-      qos: 1
-      payload_on: 'ON'
-      payload_off: 'OFF'
-      retain: false
-
   ### Apt 08
   ### Apt 09
   ### Apt 11
@@ -2845,8 +2661,57 @@ mqtt:
 
   ### Apt 12
    # Removed the commented out lines for Apt 12 & 16 
-
+  
+  # MQTT Switches
   switch:
+  # SetOption65 1
+  #   If you have a weak power grid or frequent power brownouts it's best to disable this feature with SetOption65 1 immediately or you'll end up with firmware default devices after a brownout event.
+  # https://tasmota.github.io/docs/Device-Recovery/
+  
+  ###############################################################
+  # ----------------- PkDr Switch Logic - Begin -----------------
+  ###############################################################
+  # NOTE:  By convention, physical toggle switches use up for ON and down for OFF.
+
+  # SwitchMode 1
+  #   Set switch to follow mode (0 = OFF, 1 = ON)
+  #     At the time when the circuit is closed, Tasmota will send ON and opening the circuit sends OFF.
+  #   Tip
+  #     You want to use SwitchMode 1 when connecting a toggle switch (e.g. a classic light switch) to your device. This way the "software switch" will mirror the state of the "hardware switch". If the real switch is in the "ON" position, the state in Tasmota is ON as well.
+  # SwitchMode 15
+  #   Send only MQTT message on switch change. This will stop the switch from controlling power outputs, and you get no state values for rules.
+  # SwitchMode 16
+  #   Send only MQTT message on inverted switch change. This will stop the switch from controlling power outputs, and you get no state values for rules.
+  # https://tasmota.github.io/docs/Buttons-and-Switches/#switchmode
+
+  # Command       Description
+  # PowerOnState	Control relay state after powering up the device.
+  #               0 / OFF = keep relay(s) OFF after power up
+  #               1 / ON = turn relay(s) ON after power up
+  #         SwitchMode 15 or 16 (inverted)
+  #                 PkDr Switches that are always on because they control the power to the fixture where the corresponding smart bulb is installed.  These switches are not exposed to tenants but used in Home Assistant admin pages.
+  #                   The Tasmota firmware is configured to use SwitchMode 15 (Inverted) for the physical switches decoupled from the internal relay.
+                      # - apt##_bedroom_switch
+                      # - apt##_bedroom2_switch
+                      # - apt##_hall_switch       # Apartments with only one hall switch will use this switch for the hall light.
+                      # - apt##_hall_switch0      # Apartments with two hall switches this is the one without a direct load connection from the breaker panel.
+                      # - apt##_hall_switch1      # Apartments with two hall switches this is the one with a direct load connection from the breaker panel.
+                      # - apt##_entrance_switch
+                      # - apt##_livingroom_switch # This switch is repurposed as that which controls the two smart bulbs installed in the two lamps in the living room.  The relay controls the outlet which powers the apartment's entire media center.  The two smart bulbs are installed in the two lamps on either side of the media center, but they can be placed anywhere in the living room .
+  #               2 / TOGGLE = toggle relay(s) from last saved state
+  #               3 = switch relay(s) to their last saved state (default)
+  #         SwitchMode 1 or 2 (inverted)
+  #                 PkDr Switches that do not have corresponding smart bulbs installed.  These switches are exposed to tenants only as physical switches in the apartment.  These switches are exposed to Home Assistant as a single switch for the kitchen overall.  Admin pages should have complete control of the individual switches for the kitchen.
+                      # - apt##_kitchen_switch1   # This is the switch closest to the kitchen entrance.  It is the one that controls the kitchen light fixture closest to the kitchen entrance.
+                      # - apt##_kitchen_switch2   # This is the switch closest to the kitchen window.  It is the one that controls the kitchen light fixture closest to the kitchen window.
+                      #   Functionality for both: Whenever either switch is turned ON, the other switch is turned ON as well.  Whenever either switch is turned OFF, the other switch is turned OFF as well. 
+  #               4 = turn relay(s) ON and disable further relay control
+  #               5 = after a PulseTime period turn relay(s) ON (acts as inverted PulseTime mode)
+  # https://tasmota.github.io/docs/PowerOnState/
+  ###############################################################
+  # ----------------- PkDr Switch Logic - End -----------------
+  ###############################################################
+ 
     # Tasmota Initial Testing...
     # Removed 2024-04-26
     # - name: Switch Test
@@ -4128,9 +3993,123 @@ mqtt:
   #     17: PIR Apt14 Living Room
   #   invert_logic: true
 
+# command_line switches to restart the IPTV servers in each apartment (20260608)
+# this is the third AI assisted rewrite since HA flagged the previous version.
+# The AI used was Copilot GPt-4.
 switch:
-### Groups ### https://www.home-assistant.io/integrations/group/
+  - platform: command_line
+    name: "Reboot IPTV Apt01_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_LR_LAN -user pi"
 
+  - platform: command_line
+    name: "Reboot IPTV Apt01_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt02_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt02_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt03_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt03_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt05_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt05_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt06_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt06_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt07_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt07_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt08_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt08_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt09_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt09_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt11_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt11_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt12_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt12_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt13_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt13_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt14_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt14_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt15_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_15_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt15_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_15_IPTV_BR_1_WiFi -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt16_1"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_LR_LAN -user pi"
+
+  - platform: command_line
+    name: "Reboot IPTV Apt16_2"
+    command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_BR_1_WiFi -user pi"
+
+### Groups ### https://www.home-assistant.io/integrations/group/
 # Building Light Groups
   - platform: group
     unique_id: building_lights
@@ -4265,122 +4244,216 @@ switch:
   #     - switch.apt01_kitchen_switch2
 # Apt 02
 
+# The following switches run python scripts on the HA server to reboot the IPTV boxes in each apartment. The scripts use SSH to connect to the remote Pis that control the power to the IPTV boxes and cycle the power off and on. This is necessary because the IPTV boxes are finicky and often need to be rebooted to restore service. The scripts also check the status of the IPTV boxes before and after rebooting to ensure they are back online.
+# this is the updated command_line configuration with the new script that checks the status of the IPTV boxes before and after rebooting. The script will print the status of the IPTV box before rebooting, then attempt to reboot it, and finally print the status again after rebooting to confirm it is back online.
+# Jason was greatly assisted by Copilot running GPT-4 in writing the Home Assistant configuration for these switches.
+# command_line:
+#   switches:
+#     apt01_1_reboot_iptv:
+#       name: "Reboot IPTV Apt01_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_LR_LAN -user pi"
+#       # command_off: "echo 'No off command needed'"
+#       # command_state: "python3 /home/PkDr/HA/code/python/check_iptv_status.py -host !secret Apt_01_IPTV_LR_LAN"
+#       # value_template: "{{ value == 'ON' }}"
+#     apt01_2_reboot_iptv:
+#       name: "Reboot IPTV Apt01_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_BR_1_WiFi -user pi"
+#     apt02_1_reboot_iptv:
+#       name: "Reboot IPTV Apt02_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_LR_LAN -user pi"
+#     apt02_2_reboot_iptv:
+#       name: "Reboot IPTV Apt02_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_BR_1_WiFi -user pi"
+#     apt03_1_reboot_iptv:
+#       name: "Reboot IPTV Apt03_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_LR_LAN -user pi"
+#     apt03_2_reboot_iptv:
+#       name: "Reboot IPTV Apt03_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_BR_1_WiFi -user pi"
+#     apt05_1_reboot_iptv:
+#       name: "Reboot IPTV Apt05_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_LR_LAN -user pi"
+#     apt05_2_reboot_iptv:
+#       name: "Reboot IPTV Apt05_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_BR_1_WiFi -user pi"
+#     apt06_1_reboot_iptv:
+#       name: "Reboot IPTV Apt06_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_LR_LAN -user pi"
+#     apt06_2_reboot_iptv:
+#       name: "Reboot IPTV Apt06_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_BR_1_WiFi -user pi"
+#     apt07_1_reboot_iptv:
+#       name: "Reboot IPTV Apt07_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_LR_LAN -user pi"
+#     apt07_2_reboot_iptv:
+#       name: "Reboot IPTV Apt07_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_BR_1_WiFi -user pi"
+#     apt08_1_reboot_iptv:
+#       name: "Reboot IPTV Apt08_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_LR_LAN -user pi"
+#     apt08_2_reboot_iptv:
+#       name: "Reboot IPTV Apt08_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_BR_1_WiFi -user pi"
+#     apt09_1_reboot_iptv:
+#       name: "Reboot IPTV Apt09_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_LR_LAN -user pi"
+#     apt09_2_reboot_iptv:
+#       name: "Reboot IPTV Apt09_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_BR_1_WiFi -user pi"
+#     apt11_1_reboot_iptv:
+#       name: "Reboot IPTV Apt11_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_LR_LAN -user pi"
+#     apt11_2_reboot_iptv:
+#       name: "Reboot IPTV Apt11_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_BR_1_WiFi -user pi"
+#     apt12_1_reboot_iptv:
+#       name: "Reboot IPTV Apt12_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_LR_LAN -user pi"
+#     apt12_2_reboot_iptv:
+#       name: "Reboot IPTV Apt12_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_BR_1_WiFi -user pi"
+#     apt13_1_reboot_iptv:
+#       name: "Reboot IPTV Apt13_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_LR_LAN -user pi"
+#     apt13_2_reboot_iptv:
+#       name: "Reboot IPTV Apt13_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_BR_1_WiFi -user pi"
+#     apt14_1_reboot_iptv:
+#       name: "Reboot IPTV Apt14_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_LR_LAN -user pi"
+#     apt14_2_reboot_iptv:
+#       name: "Reboot IPTV Apt14_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_BR_1_WiFi -user pi" 
+#     apt15_1_reboot_iptv:
+#       name: "Reboot IPTV Apt15_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_15_IPTV_LR_LAN -user pi"
+#     apt15_2_reboot_iptv:
+#       name: "Reboot IPTV Apt15_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_15_IPTV_BR_1_WiFi -user pi"
+#     apt16_1_reboot_iptv:
+#       name: "Reboot IPTV Apt16_1"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_LR_LAN -user pi"
+#     apt16_2_reboot_iptv:
+#       name: "Reboot IPTV Apt16_2"
+#       command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_BR_1_WiFi -user pi"
+
 ##############
 # Documentation Recommends:  It’s highly recommended to enclose the command in single quotes ' as it ensures all characters can be used in the command and 
 #  reduces the risk of unintentional escaping. To include a single quote in a command enclosed in single quotes, double it: ''.
 # https://www.home-assistant.io/integrations/command_line/
-  - platform: command_line
-    switches:
-      apt01_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt01_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt02_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt02_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt03_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt03_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt05_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt05_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt06_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt06_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt07_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt07_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt08_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt08_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt09_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt09_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt11_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt11_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_BR_1_WiFi -user pi"
-  #  - platform: command_line
-  #    switches:
-  #      apt12_1_reboot_iptv:
-  #        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_LR_LAN -user pi"
-  #  - platform: command_line
-  #    switches:
-  #      apt12_2_reboot_iptv:
-  #        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_BR_1_WiFi -user pi"
-  #  - platform: command_line
-  #    switches:
-  #      apt12_3_reboot_iptv:
-  #        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_BR_2_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt13_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt13_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_BR_1_WiFi -user pi"
-  - platform: command_line
-    switches:
-      apt14_1_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_LR_LAN -user pi"
-  - platform: command_line
-    switches:
-      apt14_2_reboot_iptv:
-        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_BR_1_WiFi -user pi"
-#  - platform: command_line
-#    switches:
-#      apt16_1_reboot_iptv:
-#        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_LR_LAN -user pi"
-#  - platform: command_line
-#    switches:
-#      apt16_2_reboot_iptv:
-#        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_BR_1_WiFi -user pi"
-#  - platform: command_line
-#    switches:
-#      apt16_3_reboot_iptv:
-#        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_BR_2_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt01_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt01_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_01_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt02_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt02_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_02_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt03_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt03_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_03_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt05_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt05_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_05_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt06_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt06_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_06_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt07_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt07_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_07_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt08_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt08_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_08_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt09_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt09_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_09_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt11_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt11_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_11_IPTV_BR_1_WiFi -user pi"
+#    - platform: command_line
+#      switches:
+#        apt12_1_reboot_iptv:
+#          command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_LR_LAN -user pi"
+#    - platform: command_line
+#      switches:
+#        apt12_2_reboot_iptv:
+#          command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_BR_1_WiFi -user pi"
+#    - platform: command_line
+#      switches:
+#        apt12_3_reboot_iptv:
+#          command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_12_IPTV_BR_2_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt13_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt13_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_13_IPTV_BR_1_WiFi -user pi"
+#   - platform: command_line
+#     switches:
+#       apt14_1_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_LR_LAN -user pi"
+#   - platform: command_line
+#     switches:
+#       apt14_2_reboot_iptv:
+#         command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_14_IPTV_BR_1_WiFi -user pi"
+# #  - platform: command_line
+# #    switches:
+# #      apt16_1_reboot_iptv:
+# #        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_LR_LAN -user pi"
+# #  - platform: command_line
+# #    switches:
+# #      apt16_2_reboot_iptv:
+# #        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_BR_1_WiFi -user pi"
+# #  - platform: command_line
+# #    switches:
+# #      apt16_3_reboot_iptv:
+# #        command_on: "python3 /home/PkDr/HA/code/python/pkdr_iptv_restart.py -host !secret Apt_16_IPTV_BR_2_WiFi -user pi"
+
 
 sql:
   # Building 1
@@ -5656,27 +5729,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt02 AC
-    heater: switch.apt02_ac
-    target_sensor: sensor.apt02_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt02 AC
+  #   heater: switch.apt02_ac
+  #   target_sensor: sensor.apt02_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 # Apt 03 Thermostats...
  ### Heat & AC ###
   # - platform: dual_smart_thermostat
@@ -5725,27 +5798,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt03 AC
-    heater: switch.apt03_ac
-    target_sensor: sensor.apt03_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt03 AC
+  #   heater: switch.apt03_ac
+  #   target_sensor: sensor.apt03_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 # Apt 04 Thermostats...
  ### Heat & AC ###
   # - platform: dual_smart_thermostat
@@ -5794,27 +5867,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt04 AC
-    heater: switch.apt04_ac
-    target_sensor: sensor.apt04_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt04 AC
+  #   heater: switch.apt04_ac
+  #   target_sensor: sensor.apt04_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 05 Thermostats...
  ### Heat & AC ###
@@ -5864,27 +5937,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt05 AC
-    heater: switch.apt05_ac
-    target_sensor: sensor.apt05_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt05 AC
+  #   heater: switch.apt05_ac
+  #   target_sensor: sensor.apt05_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 # Apt 06 Thermostats...
  ### Heat & AC ###
   # - platform: dual_smart_thermostat
@@ -5933,27 +6006,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt06 AC
-    heater: switch.apt06_ac
-    target_sensor: sensor.apt06_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt06 AC
+  #   heater: switch.apt06_ac
+  #   target_sensor: sensor.apt06_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 # Apt 07 Thermostats...
  ### Heat & AC ###
   # - platform: dual_smart_thermostat
@@ -6002,27 +6075,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt07 AC
-    heater: switch.apt07_ac
-    target_sensor: sensor.apt07_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt07 AC
+  #   heater: switch.apt07_ac
+  #   target_sensor: sensor.apt07_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 # Apt 08 Thermostats...
  ### Heat & AC ###
   # - platform: dual_smart_thermostat
@@ -6071,27 +6144,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt08 AC
-    heater: switch.apt08_ac
-    target_sensor: sensor.apt08_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt08 AC
+  #   heater: switch.apt08_ac
+  #   target_sensor: sensor.apt08_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 09 Thermostats...
  ### Heat & AC ###
@@ -6141,27 +6214,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt09 AC
-    heater: switch.apt09_ac
-    target_sensor: sensor.apt09_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt09 AC
+  #   heater: switch.apt09_ac
+  #   target_sensor: sensor.apt09_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 10 Thermostats...
  ### Heat & AC ###
@@ -6211,27 +6284,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt10 AC
-    heater: switch.apt10_ac
-    target_sensor: sensor.apt10_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt10 AC
+  #   heater: switch.apt10_ac
+  #   target_sensor: sensor.apt10_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 
 # Apt 11 Thermostats...
@@ -6282,27 +6355,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt11 AC
-    heater: switch.apt11_ac
-    target_sensor: sensor.apt11_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt11 AC
+  #   heater: switch.apt11_ac
+  #   target_sensor: sensor.apt11_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 12 Thermostats...
  ### Heat & AC ###
@@ -6352,27 +6425,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt12 AC
-    heater: switch.apt12_ac
-    target_sensor: sensor.apt12_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt12 AC
+  #   heater: switch.apt12_ac
+  #   target_sensor: sensor.apt12_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 13 Thermostats...
  ### Heat & AC ###
@@ -6422,27 +6495,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt13 AC
-    heater: switch.apt13_ac
-    target_sensor: sensor.apt13_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt13 AC
+  #   heater: switch.apt13_ac
+  #   target_sensor: sensor.apt13_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 14 Thermostats...
  ### Heat & AC ###
@@ -6492,27 +6565,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt14 AC
-    heater: switch.apt14_ac
-    target_sensor: sensor.apt14_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt14 AC
+  #   heater: switch.apt14_ac
+  #   target_sensor: sensor.apt14_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # Apt 15 Thermostats...
  ### Heat & AC ###
@@ -6562,27 +6635,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt15 AC
-    heater: switch.apt15_ac
-    target_sensor: sensor.apt15_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt15 AC
+  #   heater: switch.apt15_ac
+  #   target_sensor: sensor.apt15_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
   ### AC ###
 
 # Apt 16 Thermostats...
@@ -6633,27 +6706,27 @@ climate:
     sleep_temp: 65
     activity_temp: 68
   ### AC ###
-  - platform: generic_thermostat
-    name: Apt16 AC
-    heater: switch.apt16_ac
-    target_sensor: sensor.apt16_temperature_dynamic
-    min_temp: 65
-    # target_temp: 73
-    max_temp: 90
-    cold_tolerance: 0.5
-    hot_tolerance: 0.5
-    precision: 0.5
-    min_cycle_duration:
-      seconds: 5
-    # keep_alive:
-    #   minutes: 3
-    initial_hvac_mode: "off" # "cool" | "heat" | "off"
-    ac_mode: true
-    away_temp: 90
-    comfort_temp: 74
-    home_temp: 72
-    sleep_temp: 71
-    activity_temp: 70
+  # - platform: generic_thermostat
+  #   name: Apt16 AC
+  #   heater: switch.apt16_ac
+  #   target_sensor: sensor.apt16_temperature_dynamic
+  #   min_temp: 65
+  #   # target_temp: 73
+  #   max_temp: 90
+  #   cold_tolerance: 0.5
+  #   hot_tolerance: 0.5
+  #   precision: 0.5
+  #   min_cycle_duration:
+  #     seconds: 5
+  #   # keep_alive:
+  #   #   minutes: 3
+  #   initial_hvac_mode: "off" # "cool" | "heat" | "off"
+  #   ac_mode: true
+  #   away_temp: 90
+  #   comfort_temp: 74
+  #   home_temp: 72
+  #   sleep_temp: 71
+  #   activity_temp: 70
 
 # IPTVs (media players)
 # As of 2025-10-05 media_player - platform: kodi is deprecated.  Best practices is to use the integration via the UI and auto-discovery.
